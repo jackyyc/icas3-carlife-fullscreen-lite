@@ -1,0 +1,110 @@
+# apply / rollback / verify 端到端测试（2026-11-28）
+
+环境：Windows + MSYS2 sh；在 MSYS 安装根下创建 /lge 与 /vw 模拟车机路径。
+替身：sha256sum 用 certutil 实际计算 SHA-256；sync 为 no-op；rsi-send /
+LayerManagerControl 输出样例数据。脚本本身未改动。
+
+结果：SUMMARY pass=13 fail=0
+
+===== 1. apply baseline -> patched =====
+BACKUP_CREATED /lge/app_rw/hmi-carlife-full/viewhandler.jar.orig.283ed23a372531d1d2274d459e14b096474dbb717f4a618791bb38148c396460
+APPLIED dst_sha256=385dbfaf7067ef6ec5c4851cde111beaece70a79d29eab01c3689dde7f80eede
+REBOOT_REQUIRED
+EXIT=0
+RESULT_PASS: apply
+
+===== 2. apply again -> ALREADY_PATCHED =====
+ALREADY_PATCHED dst_sha256=385dbfaf7067ef6ec5c4851cde111beaece70a79d29eab01c3689dde7f80eede
+BACKUP_PRESENT /lge/app_rw/hmi-carlife-full/viewhandler.jar.orig.283ed23a372531d1d2274d459e14b096474dbb717f4a618791bb38148c396460
+EXIT=0
+RESULT_PASS: idempotent apply
+
+===== 3. legacy backup migration =====
+ALREADY_PATCHED dst_sha256=385dbfaf7067ef6ec5c4851cde111beaece70a79d29eab01c3689dde7f80eede
+BACKUP_MIGRATED /lge/app_rw/hmi-carlife-full/viewhandler.jar.orig -> /lge/app_rw/hmi-carlife-full/viewhandler.jar.orig.283ed23a372531d1d2274d459e14b096474dbb717f4a618791bb38148c396460
+EXIT=0
+RESULT_PASS: legacy migrate
+
+===== 4. legacy backup mismatch -> refuse =====
+ALREADY_PATCHED dst_sha256=385dbfaf7067ef6ec5c4851cde111beaece70a79d29eab01c3689dde7f80eede
+ERROR: legacy backup /lge/app_rw/hmi-carlife-full/viewhandler.jar.orig (sha256 385dbfaf7067ef6ec5c4851cde111beaece70a79d29eab01c3689dde7f80eede) does not match baseline 283ed23a372531d1d2274d459e14b096474dbb717f4a618791bb38148c396460; refusing to use it. Keep it, and restore the original jar from a firmware image or a known-good copy.
+EXIT=1
+RESULT_PASS: legacy mismatch refused
+
+===== 5. rollback =====
+ROLLED_BACK dst_sha256=283ed23a372531d1d2274d459e14b096474dbb717f4a618791bb38148c396460
+REBOOT_REQUIRED
+EXIT=0
+RESULT_PASS: rollback
+
+===== 6. rollback again =====
+ALREADY_ROLLED_BACK dst_sha256=283ed23a372531d1d2274d459e14b096474dbb717f4a618791bb38148c396460
+EXIT=0
+RESULT_PASS: rollback idempotent
+
+===== 7. OTA/unknown baseline -> refuse =====
+ERROR: current jar is not the expected baseline (OTA or wrong file): ae68a42a2b6a8ec0c6140623117cc850457c8d6534b27c4e095f64784da97070 (expected 283ed23a372531d1d2274d459e14b096474dbb717f4a618791bb38148c396460)
+EXIT=1
+RESULT_PASS: apply refused
+ERROR: current jar matches neither patched nor baseline; refusing (OTA?): ae68a42a2b6a8ec0c6140623117cc850457c8d6534b27c4e095f64784da97070
+EXIT=1
+RESULT_PASS: rollback refused
+
+===== 8. verify pass =====
+PASS: installed jar sha256 385dbfaf7067ef6ec5c4851cde111beaece70a79d29eab01c3689dde7f80eede
+PASS: CarLife resolution availresCL = 1366x700
+PASS: CarLife surface 1366x700 at (195,0), source x=1
+VERIFY_OK
+EXIT=0
+RESULT_PASS: verify pass
+
+===== 9. verify missing manifest -> fail =====
+FAIL: manifest missing: /lge/app_rw/hmi-carlife-full/patch-manifest.env
+PASS: CarLife resolution availresCL = 1366x700
+PASS: CarLife surface 1366x700 at (195,0), source x=1
+VERIFY_FAILED
+EXIT=1
+RESULT_PASS: verify missing manifest
+
+===== 10. verify bad resolution -> fail =====
+PASS: installed jar sha256 385dbfaf7067ef6ec5c4851cde111beaece70a79d29eab01c3689dde7f80eede
+FAIL: CarLife resolution availresCL != 1366x700
+    {
+      "canvasHeightInPx" : 700,
+      "canvasOffsetX" : 0,
+      "canvasOffsetY" : 0,
+      "canvasWidthInPx" : 1365,
+      "id" : "b",
+      "name" : "availresCL",
+      "uri" : "x"
+    }
+PASS: CarLife surface 1366x700 at (195,0), source x=1
+VERIFY_FAILED
+EXIT=1
+RESULT_PASS: verify bad resolution
+
+===== 11. verify bad scene -> fail =====
+PASS: installed jar sha256 385dbfaf7067ef6ec5c4851cde111beaece70a79d29eab01c3689dde7f80eede
+PASS: CarLife resolution availresCL = 1366x700
+FAIL: CarLife surface rect/source mismatch (expect original 1366x700, dest 195,0,1365,700, source 1,0,1365,700)
+        ---------------------------------------
+        - created by pid:       3390
+        - original size:      x=1366, y=700
+        - destination region: x=195, y=0, w=1365, h=700
+        - source region:      x=0, y=0, w=1365, h=700
+        - orientation:        0 (up is top)
+        - opacity:            1
+VERIFY_FAILED
+EXIT=1
+RESULT_PASS: verify bad scene
+
+===== 12. verify pass again =====
+PASS: installed jar sha256 385dbfaf7067ef6ec5c4851cde111beaece70a79d29eab01c3689dde7f80eede
+PASS: CarLife resolution availresCL = 1366x700
+PASS: CarLife surface 1366x700 at (195,0), source x=1
+VERIFY_OK
+EXIT=0
+RESULT_PASS: verify restored
+
+SUMMARY pass=13 fail=0
+

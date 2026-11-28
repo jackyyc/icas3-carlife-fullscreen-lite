@@ -1,0 +1,9 @@
+# icas3-hmi-bench 启动日志摘录（2026-11-26）
+# 补丁 jar 通过 initramfs 绑定挂载覆盖 /vw/hmi/Resources/skin1/viewhandler.jar
+
+PATCHED_VIEWHANDLER_BOUND=10419964
+ORIGINAL_MIBMAIN_BEGIN
+send STARTUP_SKIN_READY
+...
+ORIGINAL_HMI_SURFACE_MAPPED=true
+# 运行 300s 以上无崩溃；超时后 hmi_exit_status=143（SIGTERM，预期）

@@ -1,0 +1,42 @@
+# 构建工具测试记录（2026-11-28，public-pending）
+
+## 1. 标准构建（本车基线）
+
+```
+input : viewhandler.jar  283ed23a372531d1d2274d459e14b096474dbb717f4a618791bb38148c396460  10614109 bytes
+output: build/viewhandler.carlife1366x700.jar  385dbfaf7067ef6ec5c4851cde111beaece70a79d29eab01c3689dde7f80eede  10419968 bytes
+changed entries:
+  generated/de/vw/mib/appui/smartphoneintegration/internal/view/Cm_429C__0.class
+  generated/de/vw/mib/skin/internal/SkinDatapoolUpdaterImpl.class
+```
+
+manifest:
+
+```
+BASELINE_SHA256=283ed23a372531d1d2274d459e14b096474dbb717f4a618791bb38148c396460
+BASELINE_BYTES=10614109
+PATCHED_SHA256=385dbfaf7067ef6ec5c4851cde111beaece70a79d29eab01c3689dde7f80eede
+PATCHED_BYTES=10419968
+```
+
+## 2. 条目顺序无关（P2 修复）
+
+把两个被修改的 class 在 jar 中交换顺序（view 放到最前、skin 放到最后），其余 entry 顺序也改变：
+
+```
+input : viewhandler.reordered.jar  ae68a42a...  10419965 bytes
+output: reordered.out.jar          6f2d34c3...  10419968 bytes
+changed entries:
+  generated/de/vw/mib/appui/smartphoneintegration/internal/view/Cm_429C__0.class
+  generated/de/vw/mib/skin/internal/SkinDatapoolUpdaterImpl.class
+exit=0
+```
+
+结论：只校验变化集合与数量，不再依赖条目顺序。
+
+## 3. 负例
+
+| 输入 | 结果 |
+|---|---|
+| 缺少 `Cm_429C__0.class` 的 jar | `ERROR: expected classes are missing from the input jar`，exit 2 |
+| 含重复 entry 名的 jar | `ERROR: input jar contains duplicate entry names`，exit 2 |

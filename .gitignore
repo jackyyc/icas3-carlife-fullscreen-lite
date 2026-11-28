@@ -1,0 +1,7 @@
+build/
+*.jar
+__pycache__/
+*.pyc
+.venv/
+output/
+*.log

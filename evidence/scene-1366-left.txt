@@ -1,0 +1,18 @@
+# 最终 1366x700（左裁 1px）实车只读采集
+# 2026-11-26，ICAS3 / S2995 / HCN1.1.134，CarLife 会话存在
+# 命令：LayerManagerControl get scene / rsi-send get /smartphoneintegration/resolutions/
+
+original size        x=1366, y=700
+destination region   x=195, y=0, w=1365, h=700
+source region        x=1,   y=0, w=1365, h=700
+orientation          0 (up is top)
+opacity              1
+visibility           1
+
+canvasWidthInPx      1366
+canvasHeightInPx     700
+canvasOffsetX        0
+canvasOffsetY        0
+name                 availresCL
+canvasWidthInPx      1366
+canvasHeightInPx     700
