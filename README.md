@@ -125,3 +125,9 @@ The HMI reserves a `1354×666` canvas at `(2,28)` for CarLife, i.e. 28 px at the
 CarLife accepts only even widths: 1365 is rejected and 1364 leaves a 1 px dark gap on the left. With 1366 the HMI clips the leftmost pixel (`source x=1`), so the visible area `195…1560` is 1:1 with no blank border and no scaling.
 
 Scope: **CarLife only**. CarPlay (`rbG/rbH`, `Cm_0409`), Android Auto and MirrorLink are untouched. No vendor binaries are included; build from your own `viewhandler.jar` with `src/patch_viewhandler.py`. The build also emits `patch-manifest.env`; `apply.sh`/`rollback.sh` verify the baseline and patched hashes before touching the HMI jar, and backups are keyed by the baseline SHA. Verified on the car on 2026-11-26; see [docs/VERIFICATION.md](docs/VERIFICATION.md).
+
+## 赞赏支持
+
+如果这个项目对你有帮助，欢迎用微信扫码赞赏。谢谢支持！
+
+<img src="docs/assets/wechat-reward.png" width="420" alt="微信赞赏码">
